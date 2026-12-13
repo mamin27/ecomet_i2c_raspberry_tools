@@ -1,5 +1,4 @@
 backup/
-lib/
 *.pyc
 *.log
 *.data
