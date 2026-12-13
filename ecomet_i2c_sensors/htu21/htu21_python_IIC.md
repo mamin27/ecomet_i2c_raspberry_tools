@@ -1,87 +1,43 @@
-# htu21_IIC python3 module
+# HTU21 Python I2C API
 
-**Last modification:** 31.07.2020
+The HTU21D measures temperature and relative humidity and can calculate dew
+point.
 
-### List of python files: ###
+## Files and initialization
 
-**Chip description**
-The HTU21D is a new digital humidity sensor with temperature output. Every sensor is individually calibrated and tested. 
+`htu21.py` contains `HTU21`; `htu21_constant.py` defines registers and
+configuration fields. Module-level `register_list()` and `measure_list()`
+functions provide register and measurement diagnostics.
 
-**htu21_constant.py**
-
-* list of HTU21D chip registers and their statuses
-
-**htu21.py**
-
-* HTU21 - main chip class
-* HTU21.read_register - read status of one register
-* HTU21.write_register - write new value to chip register
-* HTU21.measure_temp - read only value of TEMP register
-* HTU21.measure_hmdt - read only value of HUMDT register
-* HTU21.sw_reset - software Reset CHIP
-* HTU21.battery - check status of battery or power supply (must by > 2.25V)
-* HTU21.dew_point - temperature at which the water vapor in the air becomes saturated and condensation begins
-
-### How to call python sub? ###
-
-see **htu21_i2c_test.py** script
-
-set logging:
 ```python
-logging.basicConfig(level=logging.INFO
-```
-set for INFO level logging. possible used DEBUG, ERROR loogin
-script will produce log htu21.log
+from ecomet_i2c_sensors.htu21 import htu21
 
-initialize chip:
+sensor = htu21.HTU21(busnum=1)
+temperature, status = sensor.measure_temp()
+```
+
+## Python API
+
+| Function | Description and result |
+|---|---|
+| `sw_reset()` | Issue a software reset. |
+| `battery()` | Read the low-supply indicator. |
+| `read_register(register)` | Read a named register; returns `(value, status)`. |
+| `write_register(register, bits)` | Write named register fields; returns status. |
+| `measure_temp()` | Measure temperature; returns `(°C, status)`. |
+| `measure_hmdt()` | Measure relative humidity; returns `(%RH, status)`. |
+| `dew_point()` | Calculate dew point; returns `(°C, status)`. |
+| `register_list()` | Return a dictionary of decoded user-register settings. |
+| `measure_list()` | Return temperature, humidity, dew point, and a combined status code. |
+
+Use field names from `htu21_constant.py` when configuring the user register.
+
+## Example
+
 ```python
-sens = htu21.HTU21()
+temperature, status = sensor.measure_temp()
+humidity, status = sensor.measure_hmdt()
+dew_point, status = sensor.dew_point()
 ```
 
-sw reset & battery test:
-```python
-ret = sens.sw_reset()     # make sw reset of chip
-ret = sens.battery()      # will check power_supply status, correct when voltage over than 2.25V
-```
-
-write to register:
-```python 
-ret = sens.write_register ( register = *reg_name*, bits = [*bit1*,*bit2* ...])
-ret = sens.write_register ( register = *reg_name*, bits = [{*bit_name1* : *bit_value1*}, ... ]
-```
-example:
-``` python
-ret = sens.write_register( register = "WRITE_USER", bits = ['MEAS_RES1','HEAT_DISABLE'])
-
-meausre:
-```python
-(temp, ret) = sens.measure_temp()
-(hmdt, ret) = sens.measure_hmdt()
-(hmdt, ret) = sens.dew_point()
-```
-measure temperature, humidity or dew point individually 
-
-ret value:
-return value for each procedure (0 - correct, >0 - incorrect)
-
-output of test script:
-```shell
-pi@raspberrypi:~/ecomet_i2c_raspberry_tools $ python3 htu21_i2c_test.py 
-3.7.3 (default, Dec 20 2019, 18:57:59) 
-[GCC 8.3.0]
-ecomet.htu21: INFO     Start logging ...
-ecomet.htu21: INFO     SW Reset correct
-ecomet.htu21: INFO     Battery > 2.4V, correct
-ecomet.htu21: INFO     Write WRITE_REG register correct
-{'REG': {'HRES': '12BIT', 'TRES': '14BIT', 'BAT': 'GOOD', 'HEAT': 'DISABLE', 'OTP': 'DISABLE'}}
-ecomet.htu21: INFO     Measured Temperate IND:      27.99 ℃
-ecomet.htu21: INFO     Measured Humidity IND:      36.62 %
-ecomet.htu21: INFO     Write WRITE_REG register correct
-{'REG': {'HRES': '11BIT', 'TRES': '11BIT', 'BAT': 'GOOD', 'HEAT': 'DISABLE', 'OTP': 'DISABLE'}}
-ecomet.htu21: INFO     Measured Temperate IND:      28.00 ℃
-ecomet.htu21: INFO     Measured Humidity IND:      36.62 %
-{'MEASURE': {'TEMP': 27.968281249999997, 'HMDT': 36.6177978515625, 'DEW_POINT': 11.826074255509837}}
-ecomet.htu21: INFO     Calculated Dew Point IND:      11.85 ℃
-```
-
-**Note:** for more details look into htu21_i2c_test.py
+Example script: `python_test_scripts/htu21_i2c_test.py`.

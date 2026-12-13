@@ -1,17 +1,21 @@
 # ZMOD4510 Python API notes
 
-The repository contains a test script for the external `zmod4510` Python
-package, but does not include that package's implementation. This page
-documents only the API calls and data fields used by
-`zmod4510_i2c_test.py`; constructor options and other methods are not
-verified against the library source.
+The sensor implementation is included in the repository under
+`ecomet_i2c_sensors/zmod4510`. This page documents the API calls and data
+fields used by `zmod4510_i2c_test.py`.
+
+The shared library is stored at
+`ecomet_i2c_sensors/zmod4510/lib/<platform>_<gcc-version>/libzmod4510.so`,
+where `platform` is detected automatically from the machine architecture and
+`gcc_ver` is set in `ecomet_i2c_sensors/zmod4510/zmod4510_config.py`. Change
+only `gcc_ver` there to select a different compiler build.
 
 ## Initialization and lifecycle
 
 ```python
-from zmod4510 import zmod4510, ZMODStatus
+from ecomet_i2c_sensors.zmod4510 import ZMOD4510, ZMODStatus
 
-sensor = zmod4510.ZMOD4510(logger=logger)
+sensor = ZMOD4510(logger=logger)
 if not sensor.start():
     raise RuntimeError("Failed to start sensor.")
 ```
