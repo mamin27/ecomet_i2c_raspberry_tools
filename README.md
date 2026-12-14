@@ -34,9 +34,7 @@ Project eCScope was created to show progress in development. Insert the #eCScope
 ```sh
 pip install ecomet-i2c-sensors
 ```
-**Latest test release (TestPyPI):** [0.1.10.post6](https://test.pypi.org/project/ecomet-i2c-sensors/0.1.10.post6/) (14/09/2026)
-
-***0.1.11 (14/12/2026)***
+**Latest test release (TestPyPI):** [0.1.11](https://test.pypi.org/project/ecomet-i2c-sensors/0.1.11/) (14/12/2026)
 - Add ZMOD4510 chip - NO2 and O3 monitoring + AQI
 - Add RainSensor DFRobot SEN0575
 - Add Chirp Moisture Sensor
