@@ -47,7 +47,7 @@ pip install ecomet-i2c-sensors
 
 ```sh
 pip3 install -r requirements.txt --user
-pip3 install --index-url https://test.pypi.org/simple ecomet-i2c-sensors==0.1.10.post6
+pip3 install --index-url https://test.pypi.org/simple ecomet-i2c-sensors==0.1.11
 ```
 
 **Wiki Hardware prototypes boards:** [link](https://github.com/mamin27/ecomet_i2c_raspberry_tools/wiki)
