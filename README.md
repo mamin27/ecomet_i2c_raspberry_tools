@@ -31,11 +31,6 @@ Project eCScope was created to show progress in development. Insert the #eCScope
 - HDC1080 fix issue when IC' not installed
 - Fix TSL25911 driver and function self_test
 
-**New features**
-
-* Wind speed sensor build by eComet Ltd. - measurement of wind speed
-* Wind arrow sensor build by eComet Ltd. - measurement of wind arrow (direction)
-
 ```sh
 pip install ecomet-i2c-sensors
 ```
