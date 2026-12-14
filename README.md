@@ -20,7 +20,16 @@ Project eCScope was created to show progress in development. Insert the #eCScope
 
 **PyPI package:** [ecomet-i2c-sensors](https://pypi.org/project/ecomet-i2c-sensors/)
 
-**Latest stable release (PyPI):** [0.1.10](https://pypi.org/project/ecomet-i2c-sensors/0.1.10/) (24/08/2025)
+**Latest stable release (PyPI):** [0.1.11](https://pypi.org/project/ecomet-i2c-sensors/0.1.11/) (14/12/2026)
+- Add ZMOD4510 chip - NO2 and O3 monitoring + AQI
+- Add RainSensor DFRobot SEN0575
+- Add Chirp Moisture Sensor
+- Add interface into RockChip Chip (BPI_P2_PRO)
+- HDC1080 expand .comet/config.yaml file, add init functionality accurance of measuremnt, heating, mode
+- SN-GCJA5 & TSL25911 fix for not installed status
+- PCA9632 expand .comet/config.yaml file, add address variable for chip #1
+- HDC1080 fix issue when IC' not installed
+- Fix TSL25911 driver and function self_test
 
 **New features**
 
@@ -32,7 +41,10 @@ pip install ecomet-i2c-sensors
 ```
 **Latest test release (TestPyPI):** [0.1.10.post6](https://test.pypi.org/project/ecomet-i2c-sensors/0.1.10.post6/) (14/09/2026)
 
-***0.1.10.post6 (14/09/2026)***
+***0.1.11 (14/12/2026)***
+- Add ZMOD4510 chip - NO2 and O3 monitoring + AQI
+- Add RainSensor DFRobot SEN0575
+- Add Chirp Moisture Sensor
 - Add interface into RockChip Chip (BPI_P2_PRO)
 - HDC1080 expand .comet/config.yaml file, add init functionality accurance of measuremnt, heating, mode
 - SN-GCJA5 & TSL25911 fix for not installed status
