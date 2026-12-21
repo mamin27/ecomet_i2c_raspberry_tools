@@ -16,6 +16,7 @@
 
 from time import sleep, time
 import smbus2
+from smbus2 import i2c_msg
 import logging
 from ecomet_i2c_sensors.sgp40 import sgp40_algorithm, sgp40_constant
 from ecomet_i2c_sensors.sgp40.sgp40_algorithm import VOCAlgorithm
@@ -72,6 +73,7 @@ class SGP40:
         timeOne = int(time())
         while(int(time())-timeOne<duration):
             self.get_voc_index()
+            sleep(1)
         return self._measure_test()
 
     '''
@@ -131,13 +133,36 @@ class SGP40:
       @return self-test condition. 0: succeed; 1: failed 
     '''
     def _measure_test(self):
-        self.write_register('MEASURE_TEST',[])
+        write_ret = self.write_register('MEASURE_TEST',[])
+        if write_ret != 0:
+            self._logger.error('SGP40 self-test command write failed')
+            return 1
         #self.__i2cbus.write_i2c_block_data(self.__i2c_addr,self.CMD_MEASURE_TEST_H, [self.CMD_MEASURE_TEST_L])
         sleep(reg_list['DURATION_WAIT_MEASURE_TEST'])
-        raw,ret = self.read_register('OFFSET',byte = 2)
-        if raw[0] == (reg_list['TEST_OK'] >> 8) & 0xFF and raw[1] == (reg_list['TEST_OK'] & 0xFF) :
+        raw,ret = self.read_register('OFFSET',byte = 3)
+        if ret != 0:
+            self._logger.error('SGP40 self-test result read failed')
+            return 1
+        if not isinstance(raw, (bytes, bytearray, list, tuple)) or len(raw) != 3:
+            self._logger.error('SGP40 self-test returned invalid data: %r', raw)
+            return 1
+        if self._check_crc(raw) != 0:
+            self._logger.error(
+                'SGP40 self-test CRC failed: %s',
+                ' '.join(f'{byte:02X}' for byte in raw),
+            )
+            return 1
+        if raw[0] == ((reg_list['TEST_OK'] >> 8) & 0xFF):
+            self._logger.info(
+                'SGP40 self-test passed: %s',
+                ' '.join(f'{byte:02X}' for byte in raw),
+            )
             return 0
         else:
+            self._logger.error(
+                'SGP40 self-test failed: %s',
+                ' '.join(f'{byte:02X}' for byte in raw),
+            )
             return 1
 
     def index_to_explanation(self,index) :
@@ -199,8 +224,14 @@ class SGP40:
        ret = 0
        if register in ['OFFSET'] :
           try :
-             reg_status = self._device.readList(reg_list[register],byte)
-          except :
+             if hasattr(self._device, '_bus') and hasattr(self._device._bus, 'i2c_rdwr'):
+                message = i2c_msg.read(self._device._address, byte)
+                self._device._bus.i2c_rdwr(message)
+                reg_status = list(message)
+             else:
+                reg_status = [self._device.readRaw8() for _ in range(byte)]
+          except Exception as exc:
+             self._logger.error('SGP40 I2C read failed: %s', exc)
              ret = ret + 1
        return(reg_status,ret)
 
